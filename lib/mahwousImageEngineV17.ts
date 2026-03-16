@@ -190,7 +190,7 @@ async function uploadBufferToFal(buffer: Buffer, filename: string): Promise<stri
   const falKey = FAL_KEY();
   if (!falKey) throw new Error('FAL_KEY is not set.');
   const formData = new FormData();
-  const blob = new Blob([buffer], { type: 'image/jpeg' });
+  const blob = new Blob([buffer as any], { type: 'image/jpeg' });
   formData.append('file', blob, filename);
   const res = await fetch('https://rest.fal.run/storage/upload', {
     method: 'POST',

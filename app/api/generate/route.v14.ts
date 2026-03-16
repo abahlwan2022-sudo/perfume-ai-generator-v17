@@ -174,15 +174,18 @@ async function generateStage1(params: {
 }): Promise<string> {
   const { body, ac } = params;
   const stage1Prompt = buildFluxPrompt({
-    name: body.perfumeData.name,
-    brand: body.perfumeData.brand,
-    gender: body.perfumeData.gender,
-    occasion: body.perfumeData.occasion,
-    season: body.perfumeData.season,
+    perfumeData: {
+      name: body.perfumeData.name,
+      brand: body.perfumeData.brand,
+      notes: body.perfumeData.notes,
+      description: body.perfumeData.description,
+    },
+    vibe: body.vibe,
+    attire: body.attire,
     aspectHint: ac.aspectHint,
-    triggerWord: MAHWOUS_TRIGGER,
     bottleDescription: body.bottleDescription,
-    hasRealImage: !!body.productImageUrl,
+    loraTriggerWord: MAHWOUS_TRIGGER,
+    hasBottleReference: !!body.productImageUrl,
   });
 
   const stage1Input: Record<string, unknown> = {
@@ -395,7 +398,7 @@ async function uploadBufferToFal(buffer: Buffer, filename: string): Promise<stri
   const falKey = FAL_KEY_ENV();
   if (!falKey) throw new Error('FAL_KEY is not set.');
   const formData = new FormData();
-  const blob = new Blob([buffer], { type: 'image/jpeg' });
+  const blob = new Blob([buffer as any], { type: 'image/jpeg' });
   formData.append('file', blob, filename);
   const res = await fetch('https://rest.fal.run/storage/upload', {
     method: 'POST',
